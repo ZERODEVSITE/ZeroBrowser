@@ -1,4 +1,0 @@
--keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
--keep class com.zerodev.zerobrowser.data.** { *; }
--dontwarn org.slf4j.**
--dontwarn javax.annotation.**

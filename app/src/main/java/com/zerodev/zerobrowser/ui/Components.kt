@@ -6,17 +6,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.journeyapps.barcodescanner.ScanContract
@@ -36,8 +36,8 @@ object Nav {
 fun Screen(title: String, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().zeroBg().systemBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { Nav.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) }
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            IconButton(onClick = { Nav.back() }, modifier = Modifier.size(52.dp)) { Icon(Ico.ArrowBack, null, modifier = Modifier.size(28.dp)) }
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f).padding(horizontal = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             actions()
         }
         content()
@@ -45,7 +45,7 @@ fun Screen(title: String, actions: @Composable RowScope.() -> Unit = {}, content
 }
 
 @Composable fun SectionTitle(s: String) {
-    Text(s, color = Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp))
+    Text(s, color = Gold, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp))
 }
 
 @Composable
@@ -55,7 +55,7 @@ fun GlassColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 
 @Composable
 fun SwitchRow(title: String, sub: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.Bold)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -67,16 +67,45 @@ fun SwitchRow(title: String, sub: String? = null, checked: Boolean, onChange: (B
 @Composable
 fun ClickRow(title: String, sub: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) { Icon(icon, null, tint = Gold, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)) }
+        if (icon != null) {
+            Box(Modifier.size(44.dp).glass(CircleShape), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Gold, modifier = Modifier.size(24.dp)) }
+            Spacer(Modifier.width(14.dp))
+        }
         Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold)
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
+/** عنصر قائمة/اختصار: أيقونة + نص. `active` يُظهر إطاراً ذهبياً (للخيارات المفعّلة مثل نسخة سطح المكتب). */
+class MI(val icon: ImageVector, val label: String, val active: Boolean = false, val on: () -> Unit)
+
 @Composable
-fun Empty(text: String, icon: ImageVector = Icons.Default.Info) {
+fun MenuTile(m: MI, modifier: Modifier = Modifier, height: Dp = 108.dp) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(modifier.height(height).glass(shape).then(if (m.active) Modifier.border(2.dp, Gold, shape) else Modifier)
+        .clickable { m.on() }.padding(horizontal = 6.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(m.icon, null, tint = Gold, modifier = Modifier.size(32.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(m.label, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+fun MenuSection(title: String?, items: List<MI>, cols: Int = 3) {
+    if (title != null) SectionTitle(title)
+    items.chunked(cols).forEach { row ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { m -> MenuTile(m, Modifier.weight(1f)) }
+            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+fun Empty(text: String, icon: ImageVector = Ico.Info) {
     Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, null, tint = Gold.copy(alpha = 0.7f), modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(12.dp))

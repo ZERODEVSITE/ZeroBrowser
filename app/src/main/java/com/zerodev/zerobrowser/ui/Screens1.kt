@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,7 +48,7 @@ fun openInCurrent(url: String) {
 
 @Composable
 private fun SearchField(v: String, onChange: (String) -> Unit) {
-    OutlinedTextField(v, onChange, singleLine = true, shape = RoundedCornerShape(24.dp), leadingIcon = { Icon(Icons.Default.Search, null) },
+    OutlinedTextField(v, onChange, singleLine = true, shape = RoundedCornerShape(24.dp), leadingIcon = { Icon(Ico.Search, null) },
         placeholder = { Text(t("بحث", "Search")) }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
 }
 
@@ -63,19 +61,19 @@ fun BookmarksScreen() {
     val list = all.filter { q.isBlank() || it.title.contains(q, true) || it.url.contains(q, true) }
     Screen(t("المفضلة", "Bookmarks")) {
         SearchField(q) { q = it }
-        if (list.isEmpty()) Empty(t("لا توجد مفضلات بعد", "No bookmarks yet"), Icons.Default.Star)
+        if (list.isEmpty()) Empty(t("لا توجد مفضلات بعد", "No bookmarks yet"), Ico.Star)
         LazyColumn(Modifier.weight(1f)) {
             list.groupBy { it.folder }.forEach { (folder, group) ->
                 if (folder.isNotBlank()) item { SectionTitle(folder) }
                 items(group, key = { it.id }) { b ->
                     Row(Modifier.fillMaxWidth().clickable { openInCurrent(b.url) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Star, null, tint = Gold, modifier = Modifier.size(20.dp))
+                        Icon(Ico.Star, null, tint = Gold, modifier = Modifier.size(20.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(b.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                             Text(b.url, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        IconButton(onClick = { edit = b }) { Icon(Icons.Default.Edit, null) }
-                        IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.bookmarks().delete(b.id) } }) { Icon(Icons.Default.Delete, null) }
+                        IconButton(onClick = { edit = b }) { Icon(Ico.Edit, null) }
+                        IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.bookmarks().delete(b.id) } }) { Icon(Ico.Delete, null) }
                     }
                 }
             }
@@ -99,7 +97,7 @@ fun HistoryScreen() {
     var q by remember { mutableStateOf("") }; var menu by remember { mutableStateOf(false) }
     val list = all.filter { q.isBlank() || it.title.contains(q, true) || it.url.contains(q, true) }
     Screen(t("السجل", "History"), actions = {
-        Box { IconButton(onClick = { menu = true }) { Icon(Icons.Default.Delete, null) }
+        Box { IconButton(onClick = { menu = true }) { Icon(Ico.Delete, null) }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(text = { Text(t("آخر ساعة", "Last hour")) }, onClick = { menu = false; scope.launch(Dispatchers.IO) { app.db.history().deleteSince(System.currentTimeMillis() - 3_600_000) } })
                 DropdownMenuItem(text = { Text(t("اليوم", "Today")) }, onClick = { menu = false; scope.launch(Dispatchers.IO) { app.db.history().deleteSince(System.currentTimeMillis() - 86_400_000) } })
@@ -107,7 +105,7 @@ fun HistoryScreen() {
             } }
     }) {
         SearchField(q) { q = it }
-        if (list.isEmpty()) Empty(t("السجل فارغ", "History is empty"), Icons.Default.History)
+        if (list.isEmpty()) Empty(t("السجل فارغ", "History is empty"), Ico.History)
         LazyColumn(Modifier.weight(1f)) {
             items(list, key = { it.id }) { h ->
                 Row(Modifier.fillMaxWidth().clickable { openInCurrent(h.url) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +113,7 @@ fun HistoryScreen() {
                         Text(h.title.ifBlank { h.url }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                         Text(hostOf(h.url) + " · " + fmtDate(h.visitedAt), maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.history().delete(h.id) } }) { Icon(Icons.Default.Close, null) }
+                    IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.history().delete(h.id) } }) { Icon(Ico.Close, null) }
                 }
             }
         }
@@ -137,7 +135,7 @@ fun DownloadsScreen() {
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(cats) { (k, n) -> Chip(n, cat == k) { cat = k } }
         }
-        if (list.isEmpty()) Empty(t("لا توجد تنزيلات", "No downloads"), Icons.Default.Download)
+        if (list.isEmpty()) Empty(t("لا توجد تنزيلات", "No downloads"), Ico.Download)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list, key = { it.id }) { d ->
                 Column(Modifier.fillMaxWidth().glass().clickable(enabled = d.status == "DONE") { Downloads.open(ctx, d) }.padding(12.dp)) {
@@ -151,12 +149,12 @@ fun DownloadsScreen() {
                         else LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 6.dp), color = Gold)
                     Row {
                         when (d.status) {
-                            "RUNNING", "QUEUED" -> TextButton(onClick = { Downloads.pause(d.id) }) { Icon(Icons.Default.Pause, null); Text(t(" إيقاف", " Pause")) }
-                            "PAUSED" -> TextButton(onClick = { Downloads.start(d.id) }) { Icon(Icons.Default.PlayArrow, null); Text(t(" استكمال", " Resume")) }
-                            "FAILED" -> TextButton(onClick = { Downloads.start(d.id) }) { Icon(Icons.Default.Refresh, null); Text(t(" إعادة المحاولة", " Retry")) }
+                            "RUNNING", "QUEUED" -> TextButton(onClick = { Downloads.pause(d.id) }) { Icon(Ico.Pause, null); Text(t(" إيقاف", " Pause")) }
+                            "PAUSED" -> TextButton(onClick = { Downloads.start(d.id) }) { Icon(Ico.PlayArrow, null); Text(t(" استكمال", " Resume")) }
+                            "FAILED" -> TextButton(onClick = { Downloads.start(d.id) }) { Icon(Ico.Refresh, null); Text(t(" إعادة المحاولة", " Retry")) }
                         }
                         Spacer(Modifier.weight(1f))
-                        IconButton(onClick = { del = d }) { Icon(Icons.Default.Delete, null) }
+                        IconButton(onClick = { del = d }) { Icon(Ico.Delete, null) }
                     }
                 }
             }
@@ -208,23 +206,23 @@ fun PasswordsScreen(act: MainActivity) {
     }
 
     Screen(t("كلمات المرور", "Passwords"), actions = {
-        if (unlocked) { IconButton(onClick = { import.launch(arrayOf("*/*")) }) { Icon(Icons.Default.Upload, null) }
-            IconButton(onClick = { export.launch("zero-passwords.csv") }) { Icon(Icons.Default.Download, null) }
-            IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, null) } }
+        if (unlocked) { IconButton(onClick = { import.launch(arrayOf("*/*")) }) { Icon(Ico.Upload, null) }
+            IconButton(onClick = { export.launch("zero-passwords.csv") }) { Icon(Ico.Download, null) }
+            IconButton(onClick = { adding = true }) { Icon(Ico.Add, null) } }
     }) {
         if (!unlocked) {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(Icons.Default.Lock, null, tint = Gold, modifier = Modifier.size(64.dp)); Spacer(Modifier.height(12.dp))
+                Icon(Ico.Lock, null, tint = Gold, modifier = Modifier.size(64.dp)); Spacer(Modifier.height(12.dp))
                 GoldButton(t("فتح بالبصمة / قفل الشاشة", "Unlock with biometrics / screen lock")) { unlock() }
             }
         } else {
             SearchField(q) { q = it }
-            if (list.isEmpty()) Empty(t("لا توجد كلمات مرور محفوظة", "No saved passwords"), Icons.Default.VpnKey)
+            if (list.isEmpty()) Empty(t("لا توجد كلمات مرور محفوظة", "No saved passwords"), Ico.VpnKey)
             LazyColumn(Modifier.weight(1f)) {
                 items(list.filter { q.isBlank() || it.host.contains(q, true) || it.username.contains(q, true) }, key = { it.id }) { e ->
                     val p = plain[e.id].orEmpty()
                     Row(Modifier.fillMaxWidth().clickable { sel = e }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.VpnKey, null, tint = Gold, modifier = Modifier.size(20.dp))
+                        Icon(Ico.VpnKey, null, tint = Gold, modifier = Modifier.size(20.dp))
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(e.host, fontWeight = FontWeight.Bold); Text(e.username.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -280,13 +278,13 @@ fun OfflineScreen() {
     val list = all.filter { q.isBlank() || it.title.contains(q, true) || it.text.contains(q, true) }
     Screen(t("الصفحات المحفوظة", "Offline pages"), actions = { Text(Fmt.size(all.sumOf { it.size }), Modifier.padding(end = 12.dp), color = Gold) }) {
         SearchField(q) { q = it }
-        if (list.isEmpty()) Empty(t("احفظ صفحة من القائمة ← «حفظ دون اتصال»", "Save a page from Menu → Save offline"), Icons.Default.CloudOff)
+        if (list.isEmpty()) Empty(t("احفظ صفحة من القائمة ← «حفظ دون اتصال»", "Save a page from Menu → Save offline"), Ico.CloudOff)
         LazyColumn(Modifier.weight(1f)) {
             items(list, key = { it.id }) { p ->
                 Row(Modifier.fillMaxWidth().clickable { openInCurrent("file://" + p.path) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text(p.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                         Text(hostOf(p.url) + " · " + Fmt.size(p.size) + " · " + fmtDate(p.savedAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    IconButton(onClick = { scope.launch(Dispatchers.IO) { Offline.delete(p) } }) { Icon(Icons.Default.Delete, null) }
+                    IconButton(onClick = { scope.launch(Dispatchers.IO) { Offline.delete(p) } }) { Icon(Ico.Delete, null) }
                 }
             }
         }
@@ -303,9 +301,9 @@ fun ReaderScreen() {
     val fg = if (mode == 0) Color(0xFFE8E8E8) else Color(0xFF222222)
     val rtl = a?.title?.any { it in '\u0600'..'\u06FF' } == true || a?.items?.firstOrNull()?.text?.any { it in '\u0600'..'\u06FF' } == true
     Screen(t("وضع القراءة", "Reader"), actions = {
-        IconButton(onClick = { if (size > 12) size -= 2 }) { Icon(Icons.Default.Remove, null) }
-        IconButton(onClick = { if (size < 34) size += 2 }) { Icon(Icons.Default.Add, null) }
-        IconButton(onClick = { mode = (mode + 1) % 3 }) { Icon(Icons.Default.Palette, null) }
+        IconButton(onClick = { if (size > 12) size -= 2 }) { Icon(Ico.Remove, null) }
+        IconButton(onClick = { if (size < 34) size += 2 }) { Icon(Ico.Add, null) }
+        IconButton(onClick = { mode = (mode + 1) % 3 }) { Icon(Ico.Palette, null) }
     }) {
         if (a == null) Empty(t("لا يوجد مقال", "No article"))
         else CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -337,7 +335,7 @@ fun DashboardScreen() {
             item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Card("${s.downloads}", t("تنزيلات", "Downloads"), Modifier.weight(1f)); Card(Fmt.size(s.dataBytes), t("استهلاك البيانات", "Data used"), Modifier.weight(1f)) } }
             item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Card("${tm.tabs.size}", t("التبويبات", "Tabs"), Modifier.weight(1f))
                 Card(if (tm.current?.secure != false) t("آمن", "Secure") else t("غير آمن", "Not secure"), t("حالة الاتصال", "Connection"), Modifier.weight(1f)) } }
-            item { GlassColumn { ClickRow(t("حالة المزامنة", "Sync status"), t("محلية: نسخ احتياطي مشفّر يدوي. لا مزامنة سحابية.", "Local: manual encrypted backup. No cloud sync."), Icons.Default.Sync) { Nav.go("sync") } } }
+            item { GlassColumn { ClickRow(t("حالة المزامنة", "Sync status"), t("محلية: نسخ احتياطي مشفّر يدوي. لا مزامنة سحابية.", "Local: manual encrypted backup. No cloud sync."), Ico.Sync) { Nav.go("sync") } } }
             item { SectionTitle(t("المواقع الأكثر زيارة", "Most visited")) }
             items(top) { Text("${it.c} × " + it.title.ifBlank { hostOf(it.url) }, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), maxLines = 1) }
             item { SectionTitle(t("آخر عمليات الحظر", "Recent blocks")) }

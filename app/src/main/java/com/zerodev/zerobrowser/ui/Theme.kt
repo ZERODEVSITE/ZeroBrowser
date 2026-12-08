@@ -79,13 +79,13 @@ fun Modifier.zeroBg(): Modifier {
 
 /** Liquid Glass: سطح زجاجي شفاف بحدود متدرجة. عند تفعيل «تقليل المؤثرات» يصبح لوناً صلباً. */
 @Composable
-fun Modifier.glass(shape: Shape = RoundedCornerShape(22.dp)): Modifier {
+fun Modifier.glass(shape: Shape = RoundedCornerShape(24.dp)): Modifier {
     val dark = LocalDark.current; val reduce = LocalReduce.current
     val fill: Brush = when {
         reduce -> SolidColor(MaterialTheme.colorScheme.surfaceVariant)
-        dark -> Brush.verticalGradient(listOf(Color.White.copy(0.15f), Color.White.copy(0.05f)))
+        dark -> Brush.verticalGradient(listOf(Color.White.copy(0.18f), Color.White.copy(0.06f)))
         else -> Brush.verticalGradient(listOf(Color.White.copy(0.92f), Color.White.copy(0.62f)))
     }
-    val border = Brush.linearGradient(if (dark) listOf(Color.White.copy(0.40f), Color.White.copy(0.04f)) else listOf(Color.White, Color.Black.copy(0.08f)))
+    val border = Brush.linearGradient(if (dark) listOf(Color.White.copy(0.50f), Color.White.copy(0.05f)) else listOf(Color.White, Color.Black.copy(0.08f)))
     return this.clip(shape).background(fill, shape).border(1.dp, border, shape)
 }

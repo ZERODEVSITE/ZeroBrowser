@@ -13,8 +13,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -118,7 +116,7 @@ fun GlobalDialogs(act: MainActivity) {
         val pdf = (r.mime ?: "").contains("pdf") || r.fileName.lowercase().endsWith(".pdf")
         val scan = remember(r) { UrlSecurity.scan(r.url, app.prefs.trusted, app.prefs.blocked) }
         AlertDialog(onDismissRequest = { tm.dlRequest = null },
-            title = { Text(if (danger || scan.verdict != Verdict.SAFE) t("⚠ تحذير قبل التنزيل", "⚠ Warning before download") else t("تنزيل ملف", "Download file"), fontWeight = FontWeight.Bold) },
+            title = { Text(if (danger || scan.verdict != Verdict.SAFE) t("تحذير قبل التنزيل", "Warning before download") else t("تنزيل ملف", "Download file"), fontWeight = FontWeight.Bold) },
             text = {
                 Column {
                     Text(r.fileName, fontWeight = FontWeight.Bold)

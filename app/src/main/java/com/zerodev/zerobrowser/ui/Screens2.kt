@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -72,29 +70,29 @@ fun SettingsScreen(act: MainActivity) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { SectionTitle(t("عام", "General")) }
             item { GlassColumn {
-                ClickRow(t("محرك البحث", "Search engine"), Engines.current(p).name, Icons.Default.Search) { dlg = "engine" }
+                ClickRow(t("محرك البحث", "Search engine"), Engines.current(p).name, Ico.Search) { dlg = "engine" }
                 SwitchRow(t("اقتراحات البحث", "Search suggestions"), t("يُرسل ما تكتبه إلى محرك البحث المختار لجلب الاقتراحات", "What you type is sent to your search engine for suggestions"), p.suggestions) { app.setPref(K.suggestions, it) }
-                ClickRow(t("اللغة", "Language"), when { langTag.startsWith("ar") -> "العربية"; langTag.startsWith("en") -> "English"; else -> t("لغة النظام", "System") }, Icons.Default.Language) { dlg = "lang" }
-                ClickRow(t("المظهر", "Theme"), listOf(t("النظام", "System"), t("فاتح", "Light"), t("داكن", "Dark"))[p.theme], Icons.Default.Palette) { dlg = "theme" }
-                ClickRow(t("حجم الخط: ${p.textZoom}%", "Text size: ${p.textZoom}%"), null, Icons.Default.Description) { dlg = "zoom" }
+                ClickRow(t("اللغة", "Language"), when { langTag.startsWith("ar") -> "العربية"; langTag.startsWith("en") -> "English"; else -> t("لغة النظام", "System") }, Ico.Language) { dlg = "lang" }
+                ClickRow(t("المظهر", "Theme"), listOf(t("النظام", "System"), t("فاتح", "Light"), t("داكن", "Dark"))[p.theme], Ico.Palette) { dlg = "theme" }
+                ClickRow(t("حجم الخط: ${p.textZoom}%", "Text size: ${p.textZoom}%"), null, Ico.Description) { dlg = "zoom" }
                 SwitchRow(t("تفعيل JavaScript", "Enable JavaScript"), t("إيقافه يكسر كثيراً من المواقع", "Turning it off breaks many sites"), p.js) { app.setPref(K.js, it) }
                 SwitchRow(t("نسخة سطح المكتب افتراضياً", "Desktop site by default"), null, p.desktopDefault) { app.setPref(K.desktopDefault, it) }
                 SwitchRow(t("تقليل المؤثرات الزجاجية", "Reduce glass effects"), t("لأداء أسرع على الأجهزة الضعيفة (يُفعَّل تلقائياً عليها)", "Faster on low-end devices (auto-enabled there)"), p.reduceEffects) { app.setPref(K.reduceEffects, it) }
                 SwitchRow(t("أخبار الصفحة الرئيسية", "Home page news"), t("اختياري: يجلب عناوين من رابط RSS أدناه", "Optional: fetches headlines from the RSS link below"), p.newsEnabled) { app.setPref(K.newsEnabled, it) }
                 if (p.newsEnabled) ClickRow(t("رابط RSS", "RSS URL"), p.newsUrl) { dlg = "news" }
-                ClickRow(t("جعل ZERO المتصفح الافتراضي", "Make ZERO the default browser"), null, Icons.Default.Public) {
+                ClickRow(t("جعل ZERO المتصفح الافتراضي", "Make ZERO the default browser"), null, Ico.Public) {
                     try { ctx.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } catch (e: Exception) { ctx.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
             } }
             item { SectionTitle(t("الحماية", "Protection")) }
             item { GlassColumn {
-                ClickRow("ZERO AdBlock", listOf(t("متوقف", "Off"), t("بسيط", "Simple"), t("متقدم", "Advanced"), t("مخصص", "Custom"))[p.adLevel], Icons.Default.Shield) { dlg = "adlevel" }
+                ClickRow("ZERO AdBlock", listOf(t("متوقف", "Off"), t("بسيط", "Simple"), t("متقدم", "Advanced"), t("مخصص", "Custom"))[p.adLevel], Ico.Shield) { dlg = "adlevel" }
                 SwitchRow(t("حظر النوافذ المنبثقة", "Block popups"), null, p.blockPopups) { app.setPref(K.blockPopups, it) }
                 SwitchRow(t("حظر أدوات التتبع", "Block trackers"), null, p.blockTrackers) { app.setPref(K.blockTrackers, it) }
                 SwitchRow(t("إخفاء عناصر الإعلانات داخل الصفحة", "Hide ad elements in pages"), t("في المستوى المتقدم", "Advanced level"), p.cosmetic) { app.setPref(K.cosmetic, it) }
-                ClickRow(t("قوائم الفلترة والقواعد المخصصة", "Filter lists & custom rules"), null, Icons.Default.Block) { Nav.go("filters") }
+                ClickRow(t("قوائم الفلترة والقواعد المخصصة", "Filter lists & custom rules"), null, Ico.Block) { Nav.go("filters") }
                 SwitchRow("ZERO Security", t("فحص الروابط قبل فتحها (محلي)", "Scan links before opening (local)"), p.securityScan) { app.setPref(K.securityScan, it) }
                 SwitchRow(t("التصفح الآمن Safe Browsing", "Safe Browsing"), t("خدمة Google داخل WebView: قد ترسل بصمات روابط مشبوهة إلى Google", "Google service inside WebView: may send hashes of suspicious URLs to Google"), p.safeBrowsing) { app.setPref(K.safeBrowsing, it) }
-                ClickRow(t("سجل التهديدات والمواقع الموثوقة/المحظورة", "Threat log, trusted & blocked sites"), null, Icons.Default.Security) { Nav.go("security") }
+                ClickRow(t("سجل التهديدات والمواقع الموثوقة/المحظورة", "Threat log, trusted & blocked sites"), null, Ico.Security) { Nav.go("security") }
             } }
             item { SectionTitle(t("الخصوصية", "Privacy")) }
             item { GlassColumn {
@@ -102,17 +100,17 @@ fun SettingsScreen(act: MainActivity) {
                 SwitchRow(t("حظر كوكيز الطرف الثالث", "Block third-party cookies"), null, p.blockTpCookies) { app.setPref(K.blockTpCookies, it) }
                 SwitchRow(t("حفظ سجل التصفح", "Save browsing history"), null, p.saveHistory) { app.setPref(K.saveHistory, it) }
                 SwitchRow(t("مسح البيانات عند الإغلاق", "Clear data on exit"), t("السجل والكوكيز وبيانات المواقع", "History, cookies and site data"), p.clearOnExit) { app.setPref(K.clearOnExit, it) }
-                ClickRow(t("حذف السجل تلقائياً", "Auto-delete history"), if (p.autoDeleteDays == 0) t("معطل", "Off") else t("بعد ${p.autoDeleteDays} يوماً", "after ${p.autoDeleteDays} days"), Icons.Default.History) { dlg = "autodel" }
+                ClickRow(t("حذف السجل تلقائياً", "Auto-delete history"), if (p.autoDeleteDays == 0) t("معطل", "Off") else t("بعد ${p.autoDeleteDays} يوماً", "after ${p.autoDeleteDays} days"), Ico.History) { dlg = "autodel" }
                 SwitchRow(t("قفل كلمات المرور بالبصمة", "Lock passwords with biometrics"), null, p.lockPasswords) { app.setPref(K.lockPasswords, it) }
-                ClickRow(t("مسح بيانات التصفح الآن", "Clear browsing data now"), null, Icons.Default.Delete) { Nav.go("clear") }
-                ClickRow(t("أذونات المواقع", "Site permissions"), null, Icons.Default.Security) { Nav.go("siteperms") }
+                ClickRow(t("مسح بيانات التصفح الآن", "Clear browsing data now"), null, Ico.Delete) { Nav.go("clear") }
+                ClickRow(t("أذونات المواقع", "Site permissions"), null, Ico.Security) { Nav.go("siteperms") }
             } }
             item { SectionTitle(t("التنزيلات والحفظ", "Downloads & storage")) }
             item { GlassColumn {
-                ClickRow(t("مكان الحفظ", "Save location"), if (p.dlTree.isBlank()) t("التنزيلات/ZERO Browser (افتراضي)", "Downloads/ZERO Browser (default)") else Uri.decode(p.dlTree).substringAfterLast(':'), Icons.Default.Folder) { folder.launch(null) }
+                ClickRow(t("مكان الحفظ", "Save location"), if (p.dlTree.isBlank()) t("التنزيلات/ZERO Browser (افتراضي)", "Downloads/ZERO Browser (default)") else Uri.decode(p.dlTree).substringAfterLast(':'), Ico.Folder) { folder.launch(null) }
                 if (p.dlTree.isNotBlank()) ClickRow(t("العودة للمكان الافتراضي", "Reset to default")) { app.setPref(K.dlTree, "") }
                 SwitchRow(t("تنظيم الملفات حسب النوع", "Organize files by type"), null, p.dlOrganize) { app.setPref(K.dlOrganize, it) }
-                ClickRow(t("حد تخزين الصفحات المحفوظة", "Offline storage limit"), "${p.offlineLimitMb} MB", Icons.Default.CloudOff) { dlg = "offlimit" }
+                ClickRow(t("حد تخزين الصفحات المحفوظة", "Offline storage limit"), "${p.offlineLimitMb} MB", Ico.CloudOff) { dlg = "offlimit" }
             } }
             item { SectionTitle("ZERO AI") }
             item { GlassColumn {
@@ -126,17 +124,17 @@ fun SettingsScreen(act: MainActivity) {
             } }
             item { SectionTitle(t("بياناتي", "My data")) }
             item { GlassColumn {
-                ClickRow(t("ZERO Sync: نسخ احتياطي واستعادة مشفّرة", "ZERO Sync: encrypted backup & restore"), null, Icons.Default.Sync) { Nav.go("sync") }
-                ClickRow(t("الإضافات", "Extensions"), null, Icons.Default.Extension) { Nav.go("extensions") }
-                ClickRow(t("الخزنة المشفّرة", "Encrypted vault"), null, Icons.Default.Security) { Nav.go("vault") }
+                ClickRow(t("ZERO Sync: نسخ احتياطي واستعادة مشفّرة", "ZERO Sync: encrypted backup & restore"), null, Ico.Sync) { Nav.go("sync") }
+                ClickRow(t("الإضافات", "Extensions"), null, Ico.Extension) { Nav.go("extensions") }
+                ClickRow(t("الخزنة المشفّرة", "Encrypted vault"), null, Ico.Security) { Nav.go("vault") }
             } }
             item { SectionTitle(t("القانونية والمعلومات", "Legal & about")) }
             item { GlassColumn {
-                ClickRow(t("سياسة الخصوصية", "Privacy Policy"), null, Icons.Default.Info) { Nav.go("legal_privacy") }
-                ClickRow(t("شروط الاستخدام", "Terms of Use"), null, Icons.Default.Info) { Nav.go("legal_terms") }
-                ClickRow(t("الأذونات ولماذا نطلبها", "Permissions explained"), null, Icons.Default.Info) { Nav.go("legal_perms") }
-                ClickRow(t("التراخيص مفتوحة المصدر", "Open-source licenses"), null, Icons.Default.Info) { Nav.go("legal_licenses") }
-                ClickRow(t("عن ZERO Browser", "About ZERO Browser"), "v${BuildConfig.VERSION_NAME}", Icons.Default.Info) { Nav.go("about") }
+                ClickRow(t("سياسة الخصوصية", "Privacy Policy"), null, Ico.Info) { Nav.go("legal_privacy") }
+                ClickRow(t("شروط الاستخدام", "Terms of Use"), null, Ico.Info) { Nav.go("legal_terms") }
+                ClickRow(t("الأذونات ولماذا نطلبها", "Permissions explained"), null, Ico.Info) { Nav.go("legal_perms") }
+                ClickRow(t("التراخيص مفتوحة المصدر", "Open-source licenses"), null, Ico.Info) { Nav.go("legal_licenses") }
+                ClickRow(t("عن ZERO Browser", "About ZERO Browser"), "v${BuildConfig.VERSION_NAME}", Ico.Info) { Nav.go("about") }
             } }
         }
     }
@@ -171,8 +169,8 @@ fun FiltersScreen() {
     var rules by remember { mutableStateOf(p.customRules) }; var adding by remember { mutableStateOf(false) }; var busy by remember { mutableStateOf(false) }
     Screen(t("قوائم الفلترة", "Filter lists"), actions = {
         if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = Gold, strokeWidth = 2.dp)
-        IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, null) }
-        IconButton(onClick = { busy = true; scope.launch { val n = FilterLists.update(ctx); busy = false; toast(tr("تم تحديث $n قائمة", "$n lists updated")) } }) { Icon(Icons.Default.Refresh, null) }
+        IconButton(onClick = { adding = true }) { Icon(Ico.Add, null) }
+        IconButton(onClick = { busy = true; scope.launch { val n = FilterLists.update(ctx); busy = false; toast(tr("تم تحديث $n قائمة", "$n lists updated")) } }) { Icon(Ico.Refresh, null) }
     }) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Text(t("القائمة المدمجة: ${AdBlock.builtinCount} نطاقاً. القوائم المحدّثة: ${AdBlock.listCount} نطاقاً. قوائم التهديدات: ${UrlSecurity.threatCount}. تُحدَّث أسبوعياً تلقائياً.",
@@ -184,7 +182,7 @@ fun FiltersScreen() {
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Switch(s.enabled, { on -> FilterLists.save(src.map { if (it.id == s.id) it.copy(enabled = on) else it }); scope.launch(Dispatchers.IO) { FilterLists.rebuild(ctx) } },
                         colors = SwitchDefaults.colors(checkedTrackColor = Gold, checkedThumbColor = androidx.compose.ui.graphics.Color.Black))
-                    if (s.id.startsWith("custom_")) IconButton(onClick = { FilterLists.save(src.filter { it.id != s.id }); FilterLists.file(ctx, s.id).delete() }) { Icon(Icons.Default.Delete, null) }
+                    if (s.id.startsWith("custom_")) IconButton(onClick = { FilterLists.save(src.filter { it.id != s.id }); FilterLists.file(ctx, s.id).delete() }) { Icon(Ico.Delete, null) }
                 }
             }
             item { SectionTitle(t("قواعدي المخصصة", "My custom rules")) }
@@ -197,7 +195,7 @@ fun FiltersScreen() {
             }
             item { SectionTitle(t("مواقع مستثناة من الحظر", "Sites excluded from blocking")) }
             items(p.adOff.toList()) { h -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.adOff, p.adOff - h) }) { Icon(Icons.Default.Close, null) } } }
+                Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.adOff, p.adOff - h) }) { Icon(Ico.Close, null) } } }
             item { Text(t("تنبيه: حظر الإعلانات داخل WebView له حدود؛ لا نضمن حظر كل إعلان في كل موقع (مثل إعلانات الفيديو المدمجة).", "Note: ad blocking inside WebView has limits; we do not guarantee blocking every ad (e.g. in-stream video ads)."),
                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall) }
         }
@@ -221,20 +219,20 @@ fun SecurityScreen() {
     val log by app.db.threats().all().collectAsState(emptyList())
     var tab by remember { mutableStateOf(0) }; var adding by remember { mutableStateOf(false) }
     Screen("ZERO Security", actions = {
-        if (tab == 0) TextButton(onClick = { app.scope.launch(Dispatchers.IO) { app.db.threats().clear() } }) { Text(t("مسح", "Clear"), color = Gold) } else IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, null) }
+        if (tab == 0) TextButton(onClick = { app.scope.launch(Dispatchers.IO) { app.db.threats().clear() } }) { Text(t("مسح", "Clear"), color = Gold) } else IconButton(onClick = { adding = true }) { Icon(Ico.Add, null) }
     }) {
         TabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(t("السجل", "Log"), t("موثوقة", "Trusted"), t("محظورة", "Blocked")).forEachIndexed { i, s -> androidx.compose.material3.Tab(tab == i, { tab = i }, text = { Text(s) }) }
         }
         LazyColumn(Modifier.weight(1f)) {
             when (tab) {
-                0 -> { if (log.isEmpty()) item { Empty(t("لا توجد تهديدات مسجلة", "No threats logged"), Icons.Default.Shield) }
+                0 -> { if (log.isEmpty()) item { Empty(t("لا توجد تهديدات مسجلة", "No threats logged"), Ico.Shield) }
                     items(log, key = { it.id }) { e -> Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                         Text(e.url, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                         Text(e.level + " · " + fmtDate(e.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         Text(e.reason, style = MaterialTheme.typography.bodySmall) } } }
-                1 -> items(p.trusted.toList()) { h -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.trusted, p.trusted - h) }) { Icon(Icons.Default.Close, null) } } }
-                else -> items(p.blocked.toList()) { h -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.blocked, p.blocked - h) }) { Icon(Icons.Default.Close, null) } } }
+                1 -> items(p.trusted.toList()) { h -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.trusted, p.trusted - h) }) { Icon(Ico.Close, null) } } }
+                else -> items(p.blocked.toList()) { h -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Text(h, Modifier.weight(1f)); IconButton(onClick = { app.setPref(K.blocked, p.blocked - h) }) { Icon(Ico.Close, null) } } }
             }
         }
     }
@@ -267,10 +265,10 @@ fun ClearDataScreen() {
 fun SitePermsScreen() {
     var all by remember { mutableStateOf(SitePerms.all()) }
     Screen(t("أذونات المواقع", "Site permissions"), actions = { TextButton(onClick = { SitePerms.clear(); all = emptyMap() }) { Text(t("مسح الكل", "Reset all"), color = Gold) } }) {
-        if (all.isEmpty()) Empty(t("لا توجد أذونات محفوظة", "No saved permissions"), Icons.Default.Security)
+        if (all.isEmpty()) Empty(t("لا توجد أذونات محفوظة", "No saved permissions"), Ico.Security)
         LazyColumn { items(all.toList()) { (k, v) -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text(k.substringBefore('|'), fontWeight = FontWeight.Bold); Text(k.substringAfter('|') + " → " + if (v == "allow") t("مسموح", "allowed") else t("مرفوض", "denied"), style = MaterialTheme.typography.bodySmall) }
-            IconButton(onClick = { SitePerms.remove(k); all = SitePerms.all() }) { Icon(Icons.Default.Close, null) } } } }
+            IconButton(onClick = { SitePerms.remove(k); all = SitePerms.all() }) { Icon(Ico.Close, null) } } } }
     }
 }
 
@@ -281,8 +279,8 @@ fun ExtensionsScreen() {
     val list by app.db.scripts().all().collectAsState(emptyList())
     var review by remember { mutableStateOf<UserScript?>(null) }; var urlDlg by remember { mutableStateOf(false) }; var pasteDlg by remember { mutableStateOf(false) }
     Screen(t("الإضافات", "Extensions"), actions = {
-        IconButton(onClick = { urlDlg = true }) { Icon(Icons.Default.Public, null) }
-        IconButton(onClick = { pasteDlg = true }) { Icon(Icons.Default.Code, null) }
+        IconButton(onClick = { urlDlg = true }) { Icon(Ico.Public, null) }
+        IconButton(onClick = { pasteDlg = true }) { Icon(Ico.Code, null) }
     }) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Text(t("إضافات ZERO هي سكربتات JavaScript تعمل داخل الصفحات (متوافقة مع WebView). لا تدعم إضافات Chrome المكتبية. ثبّت فقط ما تثق به: الإضافة تستطيع قراءة وتعديل الصفحات المطابقة لها.",
@@ -292,12 +290,12 @@ fun ExtensionsScreen() {
             items(list, key = { it.id }) { s -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(s.name, fontWeight = FontWeight.Bold); Text(t("الصلاحية: ", "Access: ") + s.matches, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (s.sourceUrl.startsWith("https://")) IconButton(onClick = { scope.launch { try { val code = Extensions.fetch(s.sourceUrl); val (n, m) = Extensions.parseMeta(code)
-                    app.db.scripts().update(s.copy(code = code, matches = m.ifBlank { s.matches })); toast(tr("تم التحديث", "Updated")) } catch (e: Exception) { toast(tr("فشل التحديث", "Update failed")) } } }) { Icon(Icons.Default.Refresh, null) }
+                    app.db.scripts().update(s.copy(code = code, matches = m.ifBlank { s.matches })); toast(tr("تم التحديث", "Updated")) } catch (e: Exception) { toast(tr("فشل التحديث", "Update failed")) } } }) { Icon(Ico.Refresh, null) }
                 Switch(s.enabled, { on -> scope.launch(Dispatchers.IO) { app.db.scripts().update(s.copy(enabled = on)) } }, colors = SwitchDefaults.colors(checkedTrackColor = Gold, checkedThumbColor = androidx.compose.ui.graphics.Color.Black))
-                IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.scripts().delete(s.id) } }) { Icon(Icons.Default.Delete, null) }
+                IconButton(onClick = { scope.launch(Dispatchers.IO) { app.db.scripts().delete(s.id) } }) { Icon(Ico.Delete, null) }
             } }
             item { SectionTitle(t("إضافات مدمجة موثوقة", "Built-in trusted")) }
-            items(Extensions.catalog) { s -> ClickRow(s.name, t("اضغط للتثبيت", "Tap to install"), Icons.Default.Extension) { review = s } }
+            items(Extensions.catalog) { s -> ClickRow(s.name, t("اضغط للتثبيت", "Tap to install"), Ico.Extension) { review = s } }
         }
     }
     review?.let { s ->
@@ -322,8 +320,8 @@ fun NotesScreen() {
     val app = ZeroApp.instance; val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val list by app.db.notes().all().collectAsState(emptyList())
     var edit by remember { mutableStateOf<Note?>(null) }
-    Screen(t("الملاحظات", "Notes"), actions = { IconButton(onClick = { edit = Note(title = "", body = "") }) { Icon(Icons.Default.Add, null) } }) {
-        if (list.isEmpty()) Empty(t("لا توجد ملاحظات", "No notes"), Icons.Default.Description)
+    Screen(t("الملاحظات", "Notes"), actions = { IconButton(onClick = { edit = Note(title = "", body = "") }) { Icon(Ico.Add, null) } }) {
+        if (list.isEmpty()) Empty(t("لا توجد ملاحظات", "No notes"), Ico.Description)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list, key = { it.id }) { n -> Column(Modifier.fillMaxWidth().glass().clickable { edit = n }.padding(14.dp)) {
                 Text(n.title.ifBlank { t("بدون عنوان", "Untitled") }, fontWeight = FontWeight.Bold); Text(n.body, maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
@@ -354,14 +352,14 @@ fun VaultScreen(act: MainActivity) {
         val ok = Vault.add(ctx, uri, name); items = Vault.list(); toast(if (ok) tr("تم التشفير والحفظ", "Encrypted & saved") else tr("فشل (الحد 50MB)", "Failed (50MB limit)")) } }
     val out = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri -> val it = pending; if (uri != null && it != null) scope.launch(Dispatchers.IO) {
         toast(if (Vault.export(ctx, it, uri)) tr("تم فك التشفير وتصدير الملف", "Decrypted and exported") else tr("فشل", "Failed")) } }
-    Screen(t("الخزنة المشفّرة", "Encrypted Vault"), actions = { if (unlocked) IconButton(onClick = { add.launch(arrayOf("*/*")) }) { Icon(Icons.Default.Add, null) } }) {
+    Screen(t("الخزنة المشفّرة", "Encrypted Vault"), actions = { if (unlocked) IconButton(onClick = { add.launch(arrayOf("*/*")) }) { Icon(Ico.Add, null) } }) {
         if (!unlocked) Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { GoldButton(t("فتح الخزنة", "Unlock")) { unlock() } }
         else {
-            if (items.isEmpty()) Empty(t("الخزنة فارغة. أضف ملفات لتُشفَّر على جهازك (حتى 50MB للملف).", "Vault is empty. Add files to encrypt on-device (50MB each)."), Icons.Default.Security)
+            if (items.isEmpty()) Empty(t("الخزنة فارغة. أضف ملفات لتُشفَّر على جهازك (حتى 50MB للملف).", "Vault is empty. Add files to encrypt on-device (50MB each)."), Ico.Security)
             LazyColumn(Modifier.weight(1f)) { items(items, key = { it.file.name }) { v -> Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(v.name, fontWeight = FontWeight.Bold, maxLines = 1); Text(Fmt.size(v.size), style = MaterialTheme.typography.bodySmall) }
-                IconButton(onClick = { pending = v; out.launch(v.name) }) { Icon(Icons.Default.Download, null) }
-                IconButton(onClick = { v.file.delete(); items = Vault.list() }) { Icon(Icons.Default.Delete, null) } } } }
+                IconButton(onClick = { pending = v; out.launch(v.name) }) { Icon(Ico.Download, null) }
+                IconButton(onClick = { v.file.delete(); items = Vault.list() }) { Icon(Ico.Delete, null) } } } }
         }
     }
 }
@@ -396,12 +394,12 @@ fun AiScreen() {
         if (tabs.isEmpty()) { busy = false; return }
         tabs.forEach { tb -> tm.pageText(tb) { txt -> texts.add("### ${tb.title.ifBlank { tb.url }}\n$txt"); if (--left == 0) scope.launch {
             val r = Ai.chat("You are a helpful assistant inside a web browser. Answer in $lang unless asked otherwise. Be concise and accurate.", "$instruction\n\n" + texts.joinToString("\n\n").take(24000))
-            out = r.getOrElse { "⚠ " + (it.message ?: "error") }; busy = false } } }
+            out = r.getOrElse { (it.message ?: "error") }; busy = false } } }
     }
     val cur = tm.current
     Screen("ZERO AI") {
         if (!p.aiEnabled) { Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.AutoAwesome, null, tint = Gold, modifier = Modifier.size(56.dp))
+            Icon(Ico.AutoAwesome, null, tint = Gold, modifier = Modifier.size(56.dp))
             Text(t("المساعد معطّل. يعمل بمفتاح API الخاص بك لدى مزوّد متوافق مع OpenAI، ولا يُرسل أي شيء قبل أن تفعّله وتوافق.", "The assistant is off. It uses your own API key with an OpenAI-compatible provider; nothing is sent until you enable it and consent."), textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
             GoldButton(t("فتح الإعدادات", "Open settings")) { Nav.go("settings") } } }
         else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -417,7 +415,7 @@ fun AiScreen() {
                 Chip(t("ملاحظات", "Make notes"), false) { act("Turn this page into concise study notes.") }
             } }
             item { Row(verticalAlignment = Alignment.CenterVertically) { OutlinedTextField(q, { q = it }, Modifier.weight(1f), placeholder = { Text(t("اسأل عن هذه الصفحة…", "Ask about this page…")) })
-                IconButton(onClick = { val c = cur; if (c != null && q.isNotBlank()) run("Answer this question using only the page content: $q", listOf(c)) }) { Icon(Icons.Default.Search, null) } } }
+                IconButton(onClick = { val c = cur; if (c != null && q.isNotBlank()) run("Answer this question using only the page content: $q", listOf(c)) }) { Icon(Ico.Search, null) } } }
             item { SectionTitle(t("مقارنة بين صفحات", "Compare pages")) }
             items(tm.tabs.filter { !it.isHome && !it.isPrivate }, key = { it.id }) { tb -> Row(Modifier.fillMaxWidth().clickable { picked = if (tb.id in picked) picked - tb.id else picked + tb.id }, verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(tb.id in picked, { picked = if (it) picked + tb.id else picked - tb.id }); Text(tb.title.ifBlank { tb.url }, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
@@ -445,8 +443,8 @@ fun SyncScreen() {
             "In v1.0 sync is an AES-256 password-encrypted backup file you move between devices yourself (or keep in a cloud folder you choose). We run no sync servers, so there are no accounts and we hold no data.\n\nIncludes bookmarks, passwords, notes, extensions, core settings and optionally history."), Modifier.padding(16.dp))
         GlassColumn {
             SwitchRow(t("تضمين سجل التصفح", "Include history"), null, withHist) { withHist = it }
-            ClickRow(t("إنشاء نسخة احتياطية مشفّرة", "Create encrypted backup"), null, Icons.Default.Backup) { passDlg = "export" }
-            ClickRow(t("استعادة من نسخة احتياطية", "Restore from backup"), null, Icons.Default.Upload) { open.launch(arrayOf("*/*")) }
+            ClickRow(t("إنشاء نسخة احتياطية مشفّرة", "Create encrypted backup"), null, Ico.Backup) { passDlg = "export" }
+            ClickRow(t("استعادة من نسخة احتياطية", "Restore from backup"), null, Ico.Upload) { open.launch(arrayOf("*/*")) }
         }
         Text(t("احفظ كلمة المرور جيداً: لا يمكن استرجاع النسخة بدونها.", "Keep the password safe: the backup cannot be recovered without it."), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
     }
@@ -463,7 +461,7 @@ fun PdfScreen() {
     val ctx = LocalContext.current; val path = Nav.arg as? String ?: ""
     val renderer = remember(path) { try { PdfRenderer(ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)) } catch (e: Exception) { null } }
     DisposableEffect(path) { onDispose { try { renderer?.close() } catch (_: Exception) {} } }
-    Screen("PDF", actions = { IconButton(onClick = { try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", File(path)), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (_: Exception) {} }) { Icon(Icons.Default.Public, null) } }) {
+    Screen("PDF", actions = { IconButton(onClick = { try { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", File(path)), "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)) } catch (_: Exception) {} }) { Icon(Ico.Public, null) } }) {
         if (renderer == null) Empty(t("تعذر فتح الملف", "Could not open file"))
         else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(renderer.pageCount) { i ->

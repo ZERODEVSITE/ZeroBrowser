@@ -132,9 +132,9 @@ fun DownloadsScreen() {
     Screen(t("التنزيلات", "Downloads"), actions = {
         TextButton(onClick = { app.scope.launch(Dispatchers.IO) { app.db.downloads().clearFinished() } }) { Text(t("مسح المنتهية", "Clear finished"), color = Gold) }
     }) {
+        val cats = listOf("" to t("الكل", "All"), "Images" to t("صور", "Images"), "Videos" to t("فيديو", "Videos"), "Audio" to t("صوت", "Audio"),
+            "Documents" to t("مستندات", "Docs"), "Archives" to t("مضغوطات", "Archives"), "Apps" to "APK", "Other" to t("أخرى", "Other"))
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val cats = listOf("" to t("الكل", "All"), "Images" to t("صور", "Images"), "Videos" to t("فيديو", "Videos"), "Audio" to t("صوت", "Audio"),
-                "Documents" to t("مستندات", "Docs"), "Archives" to t("مضغوطات", "Archives"), "Apps" to "APK", "Other" to t("أخرى", "Other"))
             items(cats) { (k, n) -> Chip(n, cat == k) { cat = k } }
         }
         if (list.isEmpty()) Empty(t("لا توجد تنزيلات", "No downloads"), Icons.Default.Download)

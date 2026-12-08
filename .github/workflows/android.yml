@@ -28,10 +28,14 @@ jobs:
           gradle-version: '8.7'
 
       - name: Unit tests
-        run: gradle :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest --console=plain 2>&1 | tee -a build.log
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --console=plain 2>&1 | tee -a build.log
 
       - name: Prepare signing key (optional)
         env:
@@ -52,7 +56,27 @@ jobs:
         env:
           ZERO_VERSION_CODE: ${{ github.run_number }}
           ZERO_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '1.0.0' }}
-        run: gradle :app:assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --console=plain 2>&1 | tee -a build.log
+
+      - name: Show ONLY the errors (on failure)
+        if: failure()
+        run: |
+          {
+            echo "## أخطاء البناء"
+            echo '```'
+            grep -E "^e: |What went wrong|error:|FAILED|Execution failed|Unresolved|Cannot " -A3 build.log | head -150 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^e: " build.log | head -30 | while read -r l; do echo "::error::$l"; done || true
+
+      - name: Upload build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Collect outputs
         run: |

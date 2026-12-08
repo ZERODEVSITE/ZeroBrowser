@@ -34,6 +34,13 @@ class PwOffer(val host: String, val user: String, val pass: String)
 class JsDlg(val kind: String, val msg: String, val default: String?, val result: JsResult?, val prompt: JsPromptResult?)
 class LinkMenu(val url: String, val isImage: Boolean, val tabId: Long)
 
+/** وضع الصفحة الداكن: عكس ألوان الصفحة مع إبقاء الصور والفيديو على حالها. */
+const val DARK_ON_JS = "(function(){var s=document.getElementById('zero-dark');if(!s){s=document.createElement('style');s.id='zero-dark';" +
+    "(document.head||document.documentElement).appendChild(s);}" +
+    "s.textContent='html{filter:invert(1) hue-rotate(180deg)!important;background:#fff}" +
+    "img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)!important}';})()"
+const val DARK_OFF_JS = "(function(){var s=document.getElementById('zero-dark');if(s)s.remove();})()"
+
 class Tab(val id: Long, val isPrivate: Boolean) {
     var webView: WebView? = null
     var pendingUrl: String? = null
@@ -46,6 +53,7 @@ class Tab(val id: Long, val isPrivate: Boolean) {
     var favicon by mutableStateOf<Bitmap?>(null)
     var secure by mutableStateOf(true)
     var desktop by mutableStateOf(false)
+    var darkWeb by mutableStateOf(false)
     var isHome by mutableStateOf(true)
     var warning by mutableStateOf<Warning?>(null)
     var error by mutableStateOf<String?>(null)
@@ -87,6 +95,7 @@ class TabManager(private val app: ZeroApp) {
     var currentId by mutableLongStateOf(-1L)
     val current: Tab? get() = tabs.firstOrNull { it.id == currentId }
     private var nextId = 1L
+    private val closed = ArrayDeque<Pair<String, Boolean>>()
     var activity: MainActivity? = null
 
     var dlRequest by mutableStateOf<DlRequest?>(null)
@@ -197,11 +206,22 @@ class TabManager(private val app: ZeroApp) {
     fun closeTab(id: Long) {
         val i = tabs.indexOfFirst { it.id == id }; if (i < 0) return
         val t = tabs[i]; val wasCurrent = t.id == currentId
+        if (!t.isPrivate && !t.isHome) {
+            val cu = t.webView?.url ?: t.pendingUrl ?: t.url
+            if (cu.startsWith("http")) { closed.addLast(cu to t.desktop); if (closed.size > 15) closed.removeFirst() }
+        }
         t.webView?.let { destroyWebView(it) }; t.webView = null
         tabs.removeAt(i)
         if (t.isPrivate && tabs.none { it.isPrivate }) deletePrivateData()
         if (tabs.isEmpty()) { newTab(); return }
         if (wasCurrent) select((tabs.firstOrNull { it.id == t.parentId } ?: tabs[minOf(i, tabs.size - 1)]).id)
+    }
+
+    /** إعادة فتح آخر تبويب مغلق (غير الخاص). */
+    fun reopenClosed(): Boolean {
+        val last = closed.removeLastOrNull() ?: return false
+        val t = newTab(null); t.desktop = last.second; open(t, last.first)
+        return true
     }
 
     fun closeAll(private: Boolean) {
@@ -291,6 +311,11 @@ class TabManager(private val app: ZeroApp) {
     fun toggleDesktop(tab: Tab) {
         tab.desktop = !tab.desktop
         tab.webView?.let { applySettings(it, tab); it.reload() }
+    }
+
+    fun toggleDarkWeb(tab: Tab) {
+        tab.darkWeb = !tab.darkWeb
+        tab.webView?.evaluateJavascript(if (tab.darkWeb) DARK_ON_JS else DARK_OFF_JS, null)
     }
 
     // ---------- أدوات الصفحة ----------

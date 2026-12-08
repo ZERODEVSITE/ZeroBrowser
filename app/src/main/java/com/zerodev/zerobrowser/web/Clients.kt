@@ -73,6 +73,7 @@ class ZeroClient(private val tm: TabManager, private val tab: Tab) : WebViewClie
         v.title?.let { if (it.isNotBlank()) tab.title = it }
         if (url.startsWith("http")) {
             AdBlock.cosmeticJs(tab.pageHost)?.let { v.evaluateJavascript(it, null) }
+            if (tab.darkWeb) v.evaluateJavascript(DARK_ON_JS, null)
             if (!tab.isPrivate) v.evaluateJavascript(PW_CAPTURE_JS, null)
             Extensions.run(v, url)
             if (!tab.isPrivate && app.prefs.saveHistory && url != lastRec) {

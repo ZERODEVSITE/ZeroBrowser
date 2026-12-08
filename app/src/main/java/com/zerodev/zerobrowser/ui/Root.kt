@@ -142,7 +142,8 @@ fun GlobalDialogs(act: MainActivity) {
 
     tm.sitePrompt?.let { p ->
         var keep by remember(p) { mutableStateOf(false) }
-        val what = p.kinds.joinToString("، ") { when (it) { "camera" -> t("الكاميرا", "camera"); "mic" -> t("الميكروفون", "microphone"); else -> t("موقعك", "location") } }
+        val tCam = t("الكاميرا", "camera"); val tMic = t("الميكروفون", "microphone"); val tLoc = t("موقعك", "location")
+        val what = p.kinds.joinToString("، ") { when (it) { "camera" -> tCam; "mic" -> tMic; else -> tLoc } }
         AlertDialog(onDismissRequest = { p.onResult(false, false) },
             title = { Text(t("طلب إذن", "Permission request"), fontWeight = FontWeight.Bold) },
             text = {
